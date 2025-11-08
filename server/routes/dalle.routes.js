@@ -18,14 +18,24 @@ router.route('/').post(async (req, res) => {
     try {
         const { prompt } = req.body;
 
-        const response = await openai.createImage({
+        // Validate input
+        if (!prompt || typeof prompt !== 'string') {
+            return res.status(400).json({ message: "Invalid prompt provided" });
+        }
+
+        if (prompt.length > 1000) {
+            return res.status(400).json({ message: "Prompt too long. Maximum 1000 characters." });
+        }
+
+        const response = await openai.images.generate({
+            model: "dall-e-2",
             prompt,
             n: 1,
             size: '1024x1024',
             response_format: 'b64_json'
         });
 
-        const image = response.data.data[0].b64_json
+        const image = response.data[0].b64_json
 
         res.status(200).json({ photo: image })
     } catch (error) {
